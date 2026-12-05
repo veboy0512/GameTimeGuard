@@ -1,0 +1,43 @@
+# Build outputs
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local build/test caches
+.dotnet-home/
+.nuget-packages/
+.packages/
+TestResults/
+*.trx
+
+# Runtime data and logs
+GameTimeGuardData/
+**/GameTimeGuardData/
+logs/
+*.log
+*.bak
+
+# Local release assets (upload to GitHub Releases, do not commit)
+release/*.zip
+release/*.7z
+release/*.tar.gz
+release/userdata-backup*/
+
+# Local GitHub publishing credentials
+.github-device.json
+.github-token
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp

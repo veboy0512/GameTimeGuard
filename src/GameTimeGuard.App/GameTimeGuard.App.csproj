@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>10.0</LangVersion>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>GameTimeGuard.App</RootNamespace>
+    <AssemblyName>GameTimeGuard</AssemblyName>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.2.15</Version>
+    <AssemblyTitle>游戏时间管家</AssemblyTitle>
+    <Product>GameTimeGuard</Product>
+    <Description>限制 PC 游戏时间，只统计游戏前台时间，自动排除启动器与更新。</Description>
+    <Company>GameTimeGuard</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GameTimeGuard.Core\GameTimeGuard.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Assets\app.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+</Project>

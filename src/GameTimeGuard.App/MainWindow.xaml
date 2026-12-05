@@ -1,0 +1,1163 @@
+<Window x:Class="GameTimeGuard.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Loc_0019}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1180" Height="800" MinWidth="960" MinHeight="560"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="True"
+        Background="{DynamicResource AppBackground}"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        Closing="Window_Closing"
+        StateChanged="Window_StateChanged"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <Style x:Key="SettingsCheck" TargetType="CheckBox"
+               BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Margin" Value="0,0,0,13" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        </Style>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBackground}">
+            <Grid Margin="0,26,0,20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="24,0,18,34">
+                    <Border Width="42" Height="42" Background="{StaticResource BrandGradient}"
+                            CornerRadius="12">
+                        <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                                   Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Loc_0019}" Foreground="White" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="GAME TIME GUARD" Foreground="#6F7899" FontSize="9"
+                                   FontWeight="SemiBold" Margin="0,3,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1">
+                    <RadioButton x:Name="NavOverview" GroupName="Nav" Tag="0" IsChecked="True"
+                                 Style="{StaticResource NavRadio}" Click="Nav_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Width="28" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Loc_0020}" FontSize="14" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavLibrary" GroupName="Nav" Tag="1"
+                                 Style="{StaticResource NavRadio}" Click="Nav_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Width="28" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Loc_0021}" FontSize="14" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavStats" GroupName="Nav" Tag="2"
+                                 Style="{StaticResource NavRadio}" Click="Nav_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Width="28" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Loc_0022}" FontSize="14" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavSettings" GroupName="Nav" Tag="3"
+                                 Style="{StaticResource NavRadio}" Click="Nav_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Width="28" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Loc_0023}" FontSize="14" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Margin="18,0">
+                    <Border Background="#1A2038" CornerRadius="12" Padding="14,14,14,12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding RemainingCaption}" Foreground="{DynamicResource SidebarMuted}"
+                                       FontSize="11" />
+                            <TextBlock Text="{Binding RemainingText}" Foreground="White" FontSize="22"
+                                       FontWeight="Bold" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding TodayFriendlyText}" Foreground="#8D95B2"
+                                       FontSize="11" Margin="0,3,0,10" />
+                            <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Height="6"
+                                         Style="{StaticResource RoundedProgress}"
+                                         Foreground="{Binding ProgressBrush}" Background="#2B3354" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding VersionText}" Foreground="#525C7D" FontSize="10"
+                               Margin="4,10,0,0" />
+                    <Button Content="{DynamicResource Loc_0093}" Style="{StaticResource GhostButton}"
+                            Foreground="#AAB2CC" HorizontalAlignment="Left"
+                            Click="ExitProgram_Click" Margin="0,6,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main content -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource Divider}"
+                    BorderThickness="0,0,0,1" Padding="30,19">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="PageTitle" Text="{DynamicResource Loc_0020}" FontSize="24" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock x:Name="PageSubtitle" Text="{DynamicResource Loc_0024}"
+                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,5,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource AmberSoft}" BorderBrush="{DynamicResource AmberBorder}"
+                                BorderThickness="1" CornerRadius="18" Padding="12,7" Margin="0,0,8,0"
+                                Visibility="{Binding IsParentalLocked, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                           Foreground="{DynamicResource Amber}" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource Loc_0025}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AmberText}" Margin="6,0,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SubtleSurface}" BorderBrush="{DynamicResource SubtleBorder}" BorderThickness="1"
+                                CornerRadius="18" Padding="13,7" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="{Binding StatusBrush}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding StatusChipText}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource HeaderText}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TabControl x:Name="MainTabs" Grid.Row="1" SelectedIndex="0"
+                        Style="{StaticResource BareTabControl}">
+
+                <!-- Overview -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid Margin="30,25,30,30">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="18" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="1*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="26,23">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{DynamicResource Loc_0026}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding TodayDateText}"
+                                                       Style="{StaticResource Label}" VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock Text="{Binding TodayClockText}" FontSize="46"
+                                                       FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                                            <TextBlock Text="{Binding LimitText}" FontSize="12"
+                                                       Foreground="{DynamicResource TextMuted}"
+                                                       Margin="13,0,0,10" VerticalAlignment="Bottom" />
+                                        </StackPanel>
+
+                                        <ProgressBar Grid.Row="2" Margin="0,17,0,0" Value="{Binding ProgressPercent, Mode=OneWay}"
+                                                     Style="{StaticResource RoundedProgress}" Height="10"
+                                                     Foreground="{Binding ProgressBrush}" />
+
+                                        <Grid Grid.Row="3" Margin="0,12,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding TodayFriendlyText}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="{DynamicResource Loc_0027}" FontSize="12"
+                                                           Foreground="{DynamicResource TextMuted}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                <TextBlock Text="{Binding RemainingCaption}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="{Binding RemainingText}" FontSize="12"
+                                                           FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                                                           Margin="5,0,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Border Grid.Row="4" Background="{DynamicResource RedSoft}" CornerRadius="10"
+                                                Padding="13,10" Margin="0,16,0,0"
+                                                Visibility="{Binding IsLocked, Converter={StaticResource BoolToVisibility}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="14" Foreground="{DynamicResource Red}"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding LimitBannerText}" FontSize="12"
+                                                           Foreground="{DynamicResource Red}" Margin="8,0,0,0"
+                                                           VerticalAlignment="Center" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="22">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="46" Height="46" CornerRadius="14"
+                                                    Background="{Binding StatusBrush}">
+                                                <TextBlock Text="{Binding StatusGlyph}" FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="20" Foreground="White"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Loc_0028}" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding StatusTitle}" FontSize="17"
+                                                           FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                                                           Margin="0,3,0,0" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding StatusDetail}" Style="{StaticResource Muted}"
+                                                   Margin="0,16,0,0" MinHeight="38" />
+                                        <Border Height="1" Background="{DynamicResource Divider}" Margin="0,18,0,15" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource Loc_0029}" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding WeekSummaryText}" FontSize="13"
+                                                           FontWeight="SemiBold" Margin="0,4,0,0"
+                                                           Foreground="{DynamicResource TextPrimary}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                                <TextBlock Text="{DynamicResource Loc_0030}" Style="{StaticResource StatLabel}"
+                                                           HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding WeekLimitSummary}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           Margin="0,4,0,0" HorizontalAlignment="Right" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Border Background="{DynamicResource GreenSoft}" CornerRadius="10"
+                                                Padding="12,10" Margin="0,18,0,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="13" Foreground="{DynamicResource Green}"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Text="{DynamicResource Loc_0031}"
+                                                           FontSize="11" Foreground="{DynamicResource GreenText}" Margin="7,0,0,0"
+                                                           VerticalAlignment="Center" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.25*" />
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="1*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="22">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{DynamicResource Loc_0032}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Grid.Column="1" Text="{DynamicResource Loc_0033}"
+                                                       Style="{StaticResource StatLabel}" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid Grid.Row="1" Margin="0,13,0,0">
+                                            <ItemsControl ItemsSource="{Binding TodayGames}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,0,0,13">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Name}" FontSize="13"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource TextPrimary}"
+                                                                           TextTrimming="CharacterEllipsis" />
+                                                                <ProgressBar Value="{Binding Share, Mode=OneWay}" Height="4"
+                                                                             Margin="0,7,14,0"
+                                                                             Style="{StaticResource RoundedProgress}"
+                                                                             Foreground="{DynamicResource Accent}" />
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1" Text="{Binding TimeText}"
+                                                                       FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                                                       VerticalAlignment="Top" Margin="12,0,0,0" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,18,0,10"
+                                                        Visibility="{Binding HasTodayGames, Converter={StaticResource InverseBoolToVisibility}}">
+                                                <TextBlock Text="{DynamicResource Loc_0034}" FontSize="13"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           HorizontalAlignment="Center" />
+                                                <TextBlock Text="{DynamicResource Loc_0035}"
+                                                           FontSize="11" Foreground="{DynamicResource TextMuted}"
+                                                           HorizontalAlignment="Center" Margin="0,5,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="22">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{DynamicResource Loc_0036}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding WeekRangeText}"
+                                                       Style="{StaticResource StatLabel}" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <ItemsControl Grid.Row="1" ItemsSource="{Binding WeekBars}" Height="190"
+                                                      Margin="0,8,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="7" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="2,0" ToolTip="{Binding Tooltip}">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="16" />
+                                                            <RowDefinition Height="*" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="{Binding MinutesText}" FontSize="10"
+                                                                   Foreground="{DynamicResource TextMuted}"
+                                                                   HorizontalAlignment="Center" />
+                                                        <Border Grid.Row="1" Width="26" Height="{Binding BarHeight}"
+                                                                Background="{Binding BarBrush}" CornerRadius="5,5,2,2"
+                                                                VerticalAlignment="Bottom" HorizontalAlignment="Center" />
+                                                        <StackPanel Grid.Row="2" Margin="0,7,0,0">
+                                                            <TextBlock Text="{Binding DayLabel}" FontSize="10"
+                                                                       Foreground="{DynamicResource TextSecondary}"
+                                                                       HorizontalAlignment="Center" />
+                                                            <TextBlock Text="{Binding DateLabel}" FontSize="9"
+                                                                       Foreground="{DynamicResource TextMuted}"
+                                                                       HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Grid Grid.Row="2" Margin="0,11,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource Loc_0037}" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding WeekTotalText}" FontSize="12"
+                                                           FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                                                           Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{DynamicResource Loc_0038}" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding AverageText}" FontSize="12"
+                                                           FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                                                           Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{DynamicResource Loc_0039}" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding BestDayText}" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Library -->
+                <TabItem>
+                    <Grid Margin="30,25,30,30">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="16" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Loc_0040}" FontSize="19" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{Binding GamesSummaryText}" Style="{StaticResource Label}"
+                                           Margin="0,5,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{Binding RefreshButtonText}" Style="{StaticResource SecondaryButton}"
+                                        IsEnabled="{Binding IsNotRefreshing}" Click="Refresh_Click" Margin="0,0,9,0" />
+                                <Button Content="{DynamicResource Loc_0094}" Style="{StaticResource PrimaryButton}"
+                                        IsEnabled="{Binding IsParentEditable}"
+                                        Click="AddGame_Click" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Border Padding="22,17" BorderBrush="{DynamicResource Divider}"
+                                        BorderThickness="0,0,0,1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{DynamicResource Loc_0021}" Style="{StaticResource CardTitle}" />
+                                            <Border Background="{DynamicResource AccentSoft}" CornerRadius="6"
+                                                    Padding="7,2" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Loc_0041}" FontSize="10"
+                                                           Foreground="{DynamicResource Accent}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding RefreshMessage}"
+                                                   Style="{StaticResource Label}" MaxWidth="430"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                   ToolTip="{Binding RefreshMessage}" />
+                                    </Grid>
+                                </Border>
+                                <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="2"
+                                             Background="Transparent" Foreground="{DynamicResource Accent}"
+                                             Visibility="{Binding IsRefreshing, Converter={StaticResource BoolToVisibility}}" />
+
+                                <Grid Grid.Row="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="36" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <Border Background="{DynamicResource HeaderSurface}" BorderBrush="{DynamicResource Divider}"
+                                            BorderThickness="0,0,0,1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="56" />
+                                                <ColumnDefinition Width="1.6*" />
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="1.4*" />
+                                                <ColumnDefinition Width="64" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{DynamicResource Loc_0042}" Style="{StaticResource StatLabel}"
+                                                       Margin="10,0,0,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{DynamicResource Loc_0043}" Style="{StaticResource StatLabel}"
+                                                       Margin="10,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{DynamicResource Loc_0044}" Style="{StaticResource StatLabel}"
+                                                       Margin="10,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{DynamicResource Loc_0045}" Style="{StaticResource StatLabel}"
+                                                       Margin="10,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="4" Text="{DynamicResource Loc_0046}" Style="{StaticResource StatLabel}"
+                                                       Margin="10,0,8,0" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled"
+                                                  Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}">
+                                        <ItemsControl ItemsSource="{Binding Games}" Margin="0,0,10,0"
+                                                      IsEnabled="{Binding IsParentEditable}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border BorderBrush="{DynamicResource Divider}"
+                                                            BorderThickness="0,0,0,1">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="Transparent" />
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Background" Value="{DynamicResource RowHover}" />
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <Grid Height="52">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="56" />
+                                                                <ColumnDefinition Width="1.6*" />
+                                                                <ColumnDefinition Width="90" />
+                                                                <ColumnDefinition Width="80" />
+                                                                <ColumnDefinition Width="1.4*" />
+                                                                <ColumnDefinition Width="64" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                                                        Margin="10,0,8,0">
+                                                                <TextBlock Text="{Binding Name}" FontSize="13.5"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource TextPrimary}"
+                                                                           TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Text="{DynamicResource Loc_0047}" FontSize="10"
+                                                                           Foreground="{DynamicResource Red}"
+                                                                           Margin="0,3,0,0"
+                                                                           Visibility="{Binding IsAvailable, Converter={StaticResource InverseBoolToVisibility}}" />
+                                                            </StackPanel>
+                                                            <Border Grid.Column="2" Background="{DynamicResource AccentSoft}"
+                                                                    CornerRadius="6" Padding="8,3"
+                                                                    HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                                    Margin="10,0,8,0">
+                                                                <TextBlock Text="{Binding SourceLabel}" FontSize="10.5"
+                                                                           Foreground="{DynamicResource Accent}" />
+                                                            </Border>
+                                                            <TextBlock Grid.Column="3" Text="{Binding TodayText}" FontSize="12"
+                                                                       Foreground="{DynamicResource TextSecondary}"
+                                                                       VerticalAlignment="Center" Margin="10,0,8,0" />
+                                                            <TextBlock Grid.Column="4" Text="{Binding PathText}" FontSize="11"
+                                                                       Foreground="{DynamicResource TextMuted}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding PathText}"
+                                                                       VerticalAlignment="Center" Margin="10,0,8,0" />
+                                                            <Button Grid.Column="5" Content="{DynamicResource Loc_0095}" Style="{StaticResource GhostButton}"
+                                                                    Foreground="{DynamicResource Red}"
+                                                                    Tag="{Binding}" Click="RemoveGame_Click"
+                                                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                                    Margin="0,0,10,0"
+                                                                    Visibility="{Binding CanRemove, Converter={StaticResource BoolToVisibility}}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                Visibility="{Binding HasGames, Converter={StaticResource InverseBoolToVisibility}}">
+                                        <Border Width="58" Height="58" CornerRadius="18"
+                                                Background="{DynamicResource AccentSoft}" HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="24"
+                                                       Foreground="{DynamicResource Accent}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="{DynamicResource Loc_0048}" FontSize="16" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   HorizontalAlignment="Center" Margin="0,15,0,0" />
+                                        <TextBlock Text="{DynamicResource Loc_0049}"
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                                   HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- Stats -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid Margin="30,25,30,30">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="16" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="16" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="18">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource Loc_0050}" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="{Binding WeekTotalText}" Style="{StaticResource StatValue}"
+                                                   Margin="0,7,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="18">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource Loc_0051}" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="{Binding AverageText}" Style="{StaticResource StatValue}"
+                                                   Margin="0,7,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="4" Style="{StaticResource Card}" Padding="18">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource Loc_0052}" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Text="{Binding BestDayText}" Style="{StaticResource StatValue}"
+                                                   FontSize="16" Margin="0,9,0,0" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Grid.Row="2" Style="{StaticResource Card}" Padding="24,20">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{DynamicResource Loc_0053}" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding WeekRangeText}"
+                                                   Style="{StaticResource Label}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <ItemsControl Grid.Row="1" ItemsSource="{Binding WeekBars}" Height="240"
+                                                  Margin="0,16,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="7" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="4,0" ToolTip="{Binding Tooltip}">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="22" />
+                                                        <RowDefinition Height="*" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Text="{Binding TotalText}" FontSize="10"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               HorizontalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <Border Grid.Row="1" Width="38" Height="{Binding BarHeight}"
+                                                            Background="{Binding BarBrush}" CornerRadius="7,7,3,3"
+                                                            VerticalAlignment="Bottom" HorizontalAlignment="Center" />
+                                                    <StackPanel Grid.Row="2" Margin="0,9,0,0">
+                                                        <TextBlock Text="{Binding DayLabel}" FontSize="11"
+                                                                   Foreground="{DynamicResource TextSecondary}"
+                                                                   HorizontalAlignment="Center" />
+                                                        <TextBlock Text="{Binding DateLabel}" FontSize="10"
+                                                                   Foreground="{DynamicResource TextMuted}"
+                                                                   HorizontalAlignment="Center" Margin="0,3,0,0" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="4" Style="{StaticResource Card}" Padding="22">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="{DynamicResource Loc_0054}" Style="{StaticResource CardTitle}" />
+                                    <Grid Grid.Row="1" Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="92" />
+                                            <ColumnDefinition Width="62" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="120" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{DynamicResource Loc_0055}" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc_0056}" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Grid.Column="2" Text="{DynamicResource Loc_0057}" Style="{StaticResource StatLabel}" />
+                                        <TextBlock Grid.Column="3" Text="{DynamicResource Loc_0058}" Style="{StaticResource StatLabel}" />
+                                    </Grid>
+                                    <ItemsControl Grid.Row="1" ItemsSource="{Binding WeekBars}" Margin="0,34,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1"
+                                                        Padding="0,10">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="92" />
+                                                            <ColumnDefinition Width="62" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="90" />
+                                                            <ColumnDefinition Width="120" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding DateLabel}" FontSize="12"
+                                                                   Foreground="{DynamicResource TextPrimary}" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding DayLabel}" FontSize="12"
+                                                                   Foreground="{DynamicResource TextSecondary}" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding TotalText}" FontSize="12"
+                                                                   Foreground="{DynamicResource TextSecondary}" />
+                                                        <TextBlock Grid.Column="3" Text="{Binding PercentText}" FontSize="12"
+                                                                   Foreground="{DynamicResource TextSecondary}" />
+                                                        <ProgressBar Grid.Column="4" Value="{Binding SharePercent, Mode=OneWay}"
+                                                                     VerticalAlignment="Center" Height="6"
+                                                                     Style="{StaticResource RoundedProgress}"
+                                                                     Foreground="{DynamicResource Accent}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Settings -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid Margin="30,25,30,30">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="16" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" IsEnabled="{Binding IsParentEditable}">
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0059}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0060}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,16" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBox Text="{Binding DailyLimitText, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource InputBox}" Width="105"
+                                                         LostFocus="SettingsTextBox_LostFocus"
+                                                         KeyDown="SettingsTextBox_KeyDown" />
+                                                <TextBlock Text="{DynamicResource Loc_0061}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           VerticalAlignment="Center" Margin="9,0,0,0" />
+                                            </StackPanel>
+                                            <WrapPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                                <Button Content="{DynamicResource Loc_0096}" Tag="10" Style="{StaticResource SecondaryButton}"
+                                                        Click="PresetLimit_Click" Margin="0,0,7,7" />
+                                                <Button Content="{DynamicResource Loc_0097}" Tag="30" Style="{StaticResource SecondaryButton}"
+                                                        Click="PresetLimit_Click" Margin="0,0,7,7" />
+                                                <Button Content="{DynamicResource Loc_0098}" Tag="60" Style="{StaticResource SecondaryButton}"
+                                                        Click="PresetLimit_Click" Margin="0,0,7,7" />
+                                                <Button Content="{DynamicResource Loc_0099}" Tag="90" Style="{StaticResource SecondaryButton}"
+                                                        Click="PresetLimit_Click" Margin="0,0,7,7" />
+                                                <Button Content="{DynamicResource Loc_0100}" Tag="120" Style="{StaticResource SecondaryButton}"
+                                                        Click="PresetLimit_Click" Margin="0,0,7,7" />
+                                                <Button Content="{DynamicResource Loc_0101}" Tag="180" Style="{StaticResource SecondaryButton}"
+                                                        Click="PresetLimit_Click" Margin="0,0,7,7" />
+                                            </WrapPanel>
+                                            <Border Height="1" Background="{DynamicResource Divider}" Margin="0,18,0,15" />
+                                            <TextBlock Text="{DynamicResource Loc_0062}" FontSize="13" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimary}" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                                                <TextBox Text="{Binding WarningMinutesText, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource InputBox}" Width="105"
+                                                         LostFocus="SettingsTextBox_LostFocus"
+                                                         KeyDown="SettingsTextBox_KeyDown" />
+                                                <TextBlock Text="{DynamicResource Loc_0063}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           TextWrapping="Wrap" MaxWidth="260"
+                                                           VerticalAlignment="Center" Margin="9,0,0,0" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="22">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0064}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0065}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,16" />
+                                            <CheckBox Content="{DynamicResource Loc_0102}" IsChecked="{Binding WeeklyLimitEnabled}"
+                                                      Style="{StaticResource SettingsCheck}"
+                                                      Click="SettingsCheckBox_Click" />
+                                            <StackPanel Orientation="Horizontal" IsEnabled="{Binding WeeklyLimitEnabled}">
+                                                <TextBox Text="{Binding WeeklyLimitText, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource InputBox}" Width="105"
+                                                         LostFocus="SettingsTextBox_LostFocus"
+                                                         KeyDown="SettingsTextBox_KeyDown" />
+                                                <TextBlock Text="{DynamicResource Loc_0066}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           VerticalAlignment="Center" Margin="9,0,0,0" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0067}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0068}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,12"
+                                                       TextWrapping="Wrap" />
+                                            <ItemsControl ItemsSource="{Binding TimeWindowRules}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Background="{DynamicResource SubtleSurface}" CornerRadius="8" Padding="10,7"
+                                                                Margin="0,0,0,6">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding DayKindText}" FontSize="11"
+                                                                               Foreground="{DynamicResource TextPrimary}" />
+                                                                    <TextBlock Text="{Binding TimeText}" FontSize="11"
+                                                                               Foreground="{DynamicResource TextSecondary}"
+                                                                               Margin="8,0,0,0" />
+                                                                </StackPanel>
+                                                                <Button Grid.Column="1" Content="{DynamicResource Loc_0095}"
+                                                                        Style="{StaticResource GhostButton}"
+                                                                        Foreground="{DynamicResource Red}"
+                                                                        Tag="{Binding Id}" Click="RemoveTimeWindow_Click" />
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="96" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox x:Name="TimeWindowDayKind" SelectedIndex="0" Height="34"
+                                                          Width="96" HorizontalAlignment="Left">
+                                                    <ComboBoxItem Tag="EveryDay" Content="{DynamicResource Loc_0103}" />
+                                                    <ComboBoxItem Tag="Workday" Content="{DynamicResource Loc_0104}" />
+                                                    <ComboBoxItem Tag="RestDay" Content="{DynamicResource Loc_0105}" />
+                                                </ComboBox>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                    <TextBox x:Name="TimeWindowStart" Text="22:00" Width="108"
+                                                             FontSize="13" Padding="8,6"
+                                                             HorizontalContentAlignment="Left"
+                                                             Style="{StaticResource InputBox}" />
+                                                    <TextBlock Text="{DynamicResource Loc_0069}" VerticalAlignment="Center" Margin="5,0" />
+                                                    <TextBox x:Name="TimeWindowEnd" Text="06:00" Width="108"
+                                                             FontSize="13" Padding="8,6"
+                                                             HorizontalContentAlignment="Left"
+                                                             Style="{StaticResource InputBox}" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Button Content="{DynamicResource Loc_0106}" Style="{StaticResource SecondaryButton}"
+                                                    HorizontalAlignment="Left" Click="AddTimeWindow_Click"
+                                                    Margin="0,8,0,0" />
+                                            <Border Height="1" Background="{DynamicResource Divider}" Margin="0,14,0,10" />
+                                            <TextBlock x:Name="CalendarStatusText" Text="{DynamicResource Loc_0070}"
+                                                       FontSize="10.5" Foreground="{DynamicResource TextSecondary}"
+                                                       TextWrapping="Wrap" />
+                                            <Button Content="{DynamicResource Loc_0107}" Style="{StaticResource GhostButton}"
+                                                    HorizontalAlignment="Left" Click="RefreshCalendar_Click"
+                                                    Margin="0,5,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{DynamicResource Loc_0071}" Style="{StaticResource CardTitle}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding GuardianStatusText}"
+                                                           Style="{StaticResource StatLabel}" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding ParentalStatusText}" Style="{StaticResource Muted}"
+                                                       Margin="0,8,0,0" />
+                                            <WrapPanel Margin="0,13,0,0">
+                                                <Button Content="{DynamicResource Loc_0108}" Style="{StaticResource SecondaryButton}"
+                                                        Click="InstallGuardService_Click" Margin="0,0,7,7"
+                                                        Visibility="{Binding ShowGuardInstall, Converter={StaticResource BoolToVisibility}}" />
+                                                <Button Content="{DynamicResource Loc_0109}" Style="{StaticResource PrimaryButton}"
+                                                        Click="EnableParental_Click" Margin="0,0,7,7"
+                                                        Visibility="{Binding ShowParentalEnable, Converter={StaticResource BoolToVisibility}}" />
+                                                <Button Content="{DynamicResource Loc_0110}" Style="{StaticResource PrimaryButton}"
+                                                        Click="UnlockParental_Click" Margin="0,0,7,7"
+                                                        Visibility="{Binding ShowParentalUnlock, Converter={StaticResource BoolToVisibility}}" />
+                                                <Button Content="{DynamicResource Loc_0111}" Style="{StaticResource SecondaryButton}"
+                                                        Click="LockParental_Click" Margin="0,0,7,7"
+                                                        Visibility="{Binding ShowParentalManage, Converter={StaticResource BoolToVisibility}}" />
+                                                <Button Content="{DynamicResource Loc_0112}" Style="{StaticResource GhostButton}"
+                                                        Click="DisableParental_Click" Margin="0,0,7,7"
+                                                        Foreground="{DynamicResource Red}"
+                                                        Visibility="{Binding ShowParentalManage, Converter={StaticResource BoolToVisibility}}" />
+                                                <Button Content="{DynamicResource Loc_0113}" Style="{StaticResource GhostButton}"
+                                                        Click="RefreshGuard_Click" Margin="0,0,0,7" />
+                                            </WrapPanel>
+                                            <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="10,8"
+                                                    Margin="0,3,0,0">
+                                                <TextBlock Text="{DynamicResource Loc_0072}"
+                                                           FontSize="10.5" Foreground="{DynamicResource AccentText}" TextWrapping="Wrap" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <StackPanel IsEnabled="{Binding IsParentEditable}">
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0073}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0074}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,16" />
+                                            <CheckBox Content="{DynamicResource Loc_0114}"
+                                                      IsChecked="{Binding EnforceLimit}"
+                                                      Style="{StaticResource SettingsCheck}"
+                                                      Click="SettingsCheckBox_Click" />
+                                            <CheckBox Content="{DynamicResource Loc_0115}"
+                                                      IsChecked="{Binding SoundEnabled}"
+                                                      Style="{StaticResource SettingsCheck}"
+                                                      Click="SettingsCheckBox_Click" />
+                                            <CheckBox Content="{DynamicResource Loc_0116}"
+                                                      IsChecked="{Binding MinimizeToTray}"
+                                                      Style="{StaticResource SettingsCheck}" Margin="0"
+                                                      Click="SettingsCheckBox_Click" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0075}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0076}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,16" />
+                                            <CheckBox Content="{DynamicResource Loc_0117}"
+                                                      IsChecked="{Binding StartWithWindows}"
+                                                      Style="{StaticResource SettingsCheck}" Margin="0"
+                                                      Click="StartupCheckBox_Click" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0077}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0078}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,12"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding GuardianStatusText}" FontSize="11"
+                                                       Foreground="{DynamicResource TextSecondary}"
+                                                       Margin="0,0,0,10" />
+                                            <Button Content="{DynamicResource Loc_0118}" Style="{StaticResource SecondaryButton}"
+                                                    HorizontalAlignment="Left" Click="InstallGuardService_Click" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0079}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0080}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,12" />
+                                            <ComboBox x:Name="ThemeModeCombo" Height="36"
+                                                      SelectedIndex="{Binding ThemeModeIndex, Mode=TwoWay}"
+                                                      SelectionChanged="ThemeMode_SelectionChanged">
+                                                <ComboBoxItem Content="{DynamicResource Loc_0119}" />
+                                                <ComboBoxItem Content="{DynamicResource Loc_0120}" />
+                                                <ComboBoxItem Content="{DynamicResource Loc_0121}" />
+                                            </ComboBox>
+                                            <TextBlock Text="{DynamicResource Loc_0137}" Style="{StaticResource Label}" Margin="0,14,0,7" />
+                                            <ComboBox x:Name="LanguageModeCombo" Height="36"
+                                                      SelectedIndex="{Binding LanguageModeIndex, Mode=TwoWay}"
+                                                      SelectionChanged="LanguageMode_SelectionChanged">
+                                                <ComboBoxItem Content="{DynamicResource Loc_0119}" />
+                                                <ComboBoxItem Content="{DynamicResource Loc_0138}" />
+                                                <ComboBoxItem Content="English" />
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0081}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0082}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,12" />
+                                            <Border Background="{DynamicResource SubtleSurface}" CornerRadius="8" Padding="10,8">
+                                                <TextBlock Text="{Binding DataDirectory}" FontSize="10.5"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           TextWrapping="Wrap" />
+                                            </Border>
+                                            <Button Content="{DynamicResource Loc_0122}" Style="{StaticResource GhostButton}"
+                                                    HorizontalAlignment="Left" Click="OpenDataFolder_Click"
+                                                    Margin="0,8,0,0" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="22">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0083}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0084}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,12" />
+                                            <ItemsControl ItemsSource="{Binding ExtraScanRoots}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Background="{DynamicResource SubtleSurface}" CornerRadius="8" Padding="10,7"
+                                                                Margin="0,0,0,6">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Text="{Binding}" FontSize="10.5"
+                                                                           Foreground="{DynamicResource TextSecondary}"
+                                                                           TextTrimming="CharacterEllipsis"
+                                                                           ToolTip="{Binding}" VerticalAlignment="Center" />
+                                                                <Button Grid.Column="1" Content="{DynamicResource Loc_0095}"
+                                                                        Style="{StaticResource GhostButton}"
+                                                                        Foreground="{DynamicResource Red}"
+                                                                        Tag="{Binding}" Click="RemoveScanRoot_Click"
+                                                                        Margin="8,0,0,0" />
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Button Content="{DynamicResource Loc_0123}" Style="{StaticResource SecondaryButton}"
+                                                    HorizontalAlignment="Left" Click="AddScanRoot_Click"
+                                                    Margin="0,4,0,0" />
+                                            <TextBlock Text="{DynamicResource Loc_0085}"
+                                                       FontSize="10" Foreground="{DynamicResource TextMuted}"
+                                                       TextWrapping="Wrap" Margin="0,8,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    </StackPanel>
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,16,0,0"
+                                            IsEnabled="{Binding IsParentEditable}">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0086}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0087}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,16" />
+                                            <CheckBox Content="{DynamicResource Loc_0124}"
+                                                      IsChecked="{Binding ShowGameOverlay}"
+                                                      Style="{StaticResource SettingsCheck}"
+                                                      Click="SettingsCheckBox_Click" />
+                                            <CheckBox Content="{DynamicResource Loc_0125}"
+                                                      IsChecked="{Binding OverlayOnlyFullscreen}"
+                                                      IsEnabled="{Binding ShowGameOverlay}"
+                                                      Style="{StaticResource SettingsCheck}"
+                                                      Click="SettingsCheckBox_Click" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                                <Button Content="{DynamicResource Loc_0126}" Style="{StaticResource SecondaryButton}"
+                                                        Click="PreviewOverlay_Click" Margin="0,0,8,0" />
+                                                <Button Content="{DynamicResource Loc_0127}" Style="{StaticResource GhostButton}"
+                                                        Click="ResetOverlay_Click" />
+                                            </StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0088}"
+                                                       FontSize="10" Foreground="{DynamicResource TextMuted}"
+                                                       TextWrapping="Wrap" Margin="0,8,0,0" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,16,0,0"
+                                            IsEnabled="{Binding IsParentEditable}">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Loc_0089}" Style="{StaticResource CardTitle}" />
+                                            <TextBlock Text="{DynamicResource Loc_0090}"
+                                                       Style="{StaticResource Muted}" Margin="0,6,0,10" />
+                                            <TextBlock x:Name="PasswordStatusText" Text="{DynamicResource Loc_0091}"
+                                                       FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                                                       TextWrapping="Wrap" Margin="0,0,0,10" />
+                                            <Button Content="{DynamicResource Loc_0001}" Style="{StaticResource SecondaryButton}"
+                                                    HorizontalAlignment="Left" Click="ChangeSettingsPassword_Click" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Content="{DynamicResource Loc_0128}" Style="{StaticResource PrimaryButton}"
+                                        Width="132" Click="SaveSettings_Click"
+                                        IsEnabled="{Binding IsParentEditable}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SettingsMessage}"
+                                           Foreground="{Binding SettingsMessageBrush}" FontSize="12"
+                                           VerticalAlignment="Center" Margin="14,0,0,0"
+                                           Visibility="{Binding SettingsMessage, Converter={StaticResource NotEmptyToVisibility}}" />
+                                <TextBlock Grid.Column="2" Text="{DynamicResource Loc_0092}"
+                                           FontSize="10.5" Foreground="{DynamicResource TextMuted}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>
