@@ -1,0 +1,26 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Run console tests
+        run: dotnet run --project tests/GameTimeGuard.Tests/GameTimeGuard.Tests.csproj -c Release
+
+      - name: Build app
+        run: dotnet build src/GameTimeGuard.App/GameTimeGuard.App.csproj -c Release
+
+      - name: Build guard service
+        run: dotnet build src/GameTimeGuard.Service/GameTimeGuard.Service.csproj -c Release
