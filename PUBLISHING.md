@@ -1,5 +1,10 @@
 # Publishing to GitHub
 
+Published repository: https://github.com/veboy0512/GameTimeGuard
+
+The public repository and `v0.2.15` Release are already live. The steps below
+are retained for future releases and for reproducing the setup.
+
 This repository is prepared for a clean public release. No `.git` directory is
 included, so choose Git CLI or GitHub Desktop.
 
